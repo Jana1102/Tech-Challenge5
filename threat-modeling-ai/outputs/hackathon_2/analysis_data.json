@@ -1,0 +1,1044 @@
+{
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "user",
+      "confidence": 0.95,
+      "bbox": [
+        50,
+        300,
+        150,
+        350
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "auth_service",
+      "confidence": 0.94,
+      "bbox": [
+        200,
+        200,
+        300,
+        250
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "api_gateway",
+      "confidence": 0.96,
+      "bbox": [
+        350,
+        300,
+        450,
+        350
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "app_server",
+      "confidence": 0.92,
+      "bbox": [
+        550,
+        300,
+        650,
+        350
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "web_server",
+      "confidence": 0.9,
+      "bbox": [
+        350,
+        500,
+        450,
+        550
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "app_server",
+      "confidence": 0.91,
+      "bbox": [
+        750,
+        200,
+        850,
+        250
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "app_server",
+      "confidence": 0.89,
+      "bbox": [
+        750,
+        350,
+        850,
+        400
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "web_server",
+      "confidence": 0.88,
+      "bbox": [
+        750,
+        500,
+        850,
+        550
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "web_server",
+      "confidence": 0.88,
+      "bbox": [
+        750,
+        600,
+        850,
+        650
+      ]
+    }
+  ],
+  "stride_analysis": {
+    "components": [
+      {
+        "id": 0,
+        "type": "user",
+        "confidence": 0.95,
+        "threats": {
+          "Spoofing": [
+            {
+              "threat": "Login sem MFA ou autentica\u00e7\u00e3o fraca",
+              "impact": "Alto",
+              "description": "Senha vazada j\u00e1 permite acesso total, vi isso acontecer 2x",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Tampering": [
+            {
+              "threat": "Input malicioso do usu\u00e1rio",
+              "impact": "M\u00e9dio",
+              "description": "Usu\u00e1rio pode tentar SQL injection, XSS, etc",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 2
+            }
+          ],
+          "Repudiation": [
+            {
+              "threat": "Falta de audit log de a\u00e7\u00f5es do usu\u00e1rio",
+              "impact": "M\u00e9dio",
+              "description": "Quando algo quebra, ningu\u00e9m sabe quem fez",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 2
+            }
+          ],
+          "Information Disclosure": [
+            {
+              "threat": "Dados sens\u00edveis expostos na UI",
+              "impact": "M\u00e9dio",
+              "description": "CPF, email, telefone aparecem sem m\u00e1scara",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 2
+            }
+          ],
+          "Denial of Service": [
+            {
+              "threat": "Sem rate limit nas requisi\u00e7\u00f5es",
+              "impact": "M\u00e9dio",
+              "description": "Bot pode sobrecarregar fazendo milhares de requests",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 2
+            }
+          ],
+          "Elevation of Privilege": [
+            {
+              "threat": "IDOR - acesso a recursos de outros users",
+              "impact": "Alto",
+              "description": "Cl\u00e1ssico: mudar ID na URL e acessar dados alheios",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": 1,
+        "type": "auth_service",
+        "confidence": 0.94,
+        "threats": {
+          "Spoofing": [
+            {
+              "threat": "JWT sem verifica\u00e7\u00e3o de assinatura",
+              "impact": "Cr\u00edtico",
+              "description": "Cliente forja token v\u00e1lido, sempre validar signature",
+              "countermeasures": [
+                "Sempre validar signature com a chave p\u00fablica",
+                "Usar biblioteca confi\u00e1vel (PyJWT, jsonwebtoken), n\u00e3o implementar do zero",
+                "Verificar claims: exp, iss, aud"
+              ],
+              "priority": 4
+            },
+            {
+              "threat": "OAuth redirect_uri n\u00e3o validado",
+              "impact": "Alto",
+              "description": "Atacante redireciona c\u00f3digo de auth pra ele",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Tampering": [
+            {
+              "threat": "Token sem claim de exp (expiration)",
+              "impact": "Alto",
+              "description": "Token vive pra sempre se n\u00e3o tiver expira\u00e7\u00e3o",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Repudiation": [
+            {
+              "threat": "Login/logout sem audit log",
+              "impact": "M\u00e9dio",
+              "description": "N\u00e3o detecta tentativa de brute force",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 2
+            }
+          ],
+          "Information Disclosure": [
+            {
+              "threat": "Token com dados sens\u00edveis no payload",
+              "impact": "Alto",
+              "description": "JWT \u00e9 Base64, n\u00e3o \u00e9 criptografia, qualquer um decodifica",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Denial of Service": [
+            {
+              "threat": "Sem rate limit em /login",
+              "impact": "Alto",
+              "description": "Brute force de senha sem throttling",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Elevation of Privilege": [
+            {
+              "threat": "Role/scope manipulation no token",
+              "impact": "Cr\u00edtico",
+              "description": "User vira admin mudando claim no JWT",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "type": "api_gateway",
+        "confidence": 0.96,
+        "threats": {
+          "Spoofing": [
+            {
+              "threat": "API Key simples sem rota\u00e7\u00e3o",
+              "impact": "Alto",
+              "description": "API key vaza no github e fica l\u00e1 pra sempre",
+              "countermeasures": [
+                "OAuth 2.0 ou mTLS para service-to-service",
+                "Rate limiting por client_id",
+                "Pol\u00edtica de rota\u00e7\u00e3o autom\u00e1tica a cada X meses"
+              ],
+              "priority": 3
+            }
+          ],
+          "Tampering": [
+            {
+              "threat": "Payload sem valida\u00e7\u00e3o de schema",
+              "impact": "Alto",
+              "description": "Aceitar qualquer JSON sem validar \u00e9 pedir pra dar ruim",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Repudiation": [
+            {
+              "threat": "Logs de API sem correlation ID",
+              "impact": "M\u00e9dio",
+              "description": "Imposs\u00edvel rastrear uma request end-to-end",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 2
+            }
+          ],
+          "Information Disclosure": [
+            {
+              "threat": "GraphQL introspection em produ\u00e7\u00e3o",
+              "impact": "Alto",
+              "description": "Exp\u00f5e todo schema da API, desabilitar em prod",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            },
+            {
+              "threat": "Erro 500 retornando stack trace completo",
+              "impact": "M\u00e9dio",
+              "description": "Vazamento de paths internos e tecnologias usadas",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 2
+            }
+          ],
+          "Denial of Service": [
+            {
+              "threat": "Sem rate limiting por cliente",
+              "impact": "Alto",
+              "description": "Um cliente mal comportado derruba pra todo mundo",
+              "countermeasures": [
+                "Redis com sliding window ou token bucket",
+                "API Gateway j\u00e1 tem rate limit built-in (AWS API Gateway, Kong)",
+                "Fail2ban para bloquear IPs abusivos"
+              ],
+              "priority": 3
+            }
+          ],
+          "Elevation of Privilege": [
+            {
+              "threat": "Bypass de auth mudando header ou m\u00e9todo HTTP",
+              "impact": "Alto",
+              "description": "J\u00e1 vi GET p\u00fablico e POST protegido no mesmo endpoint",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "type": "app_server",
+        "confidence": 0.92,
+        "threats": {
+          "Spoofing": [
+            {
+              "threat": "Service-to-service sem mTLS",
+              "impact": "Alto",
+              "description": "Qualquer container na rede pode chamar seu servi\u00e7o",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Tampering": [
+            {
+              "threat": "Inje\u00e7\u00e3o SQL por concatena\u00e7\u00e3o de string",
+              "impact": "Cr\u00edtico",
+              "description": "NUNCA concatenar, sempre usar prepared statement",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 4
+            },
+            {
+              "threat": "Command injection via system() ou exec()",
+              "impact": "Cr\u00edtico",
+              "description": "Executar comando do sistema com input do user = game over",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 4
+            }
+          ],
+          "Repudiation": [
+            {
+              "threat": "Log s\u00f3 no stdout sem shipping pra centralizado",
+              "impact": "M\u00e9dio",
+              "description": "Container morre, log vai junto. Sempre usar ELK/Datadog",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 2
+            }
+          ],
+          "Information Disclosure": [
+            {
+              "threat": "Secrets hardcoded no c\u00f3digo fonte",
+              "impact": "Cr\u00edtico",
+              "description": "J\u00e1 achei AWS key hardcoded em .py commitado no git",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 4
+            },
+            {
+              "threat": "Ambiente de dev com dados de produ\u00e7\u00e3o",
+              "impact": "Cr\u00edtico",
+              "description": "LGPD/GDPR = multa pesada se vazar",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 4
+            }
+          ],
+          "Denial of Service": [
+            {
+              "threat": "Regex mal escrito causando ReDoS",
+              "impact": "Alto",
+              "description": "Input espec\u00edfico trava CPU 100%, cuidado com regex complexo",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            },
+            {
+              "threat": "Memory leak em loop ou cache sem limite",
+              "impact": "Alto",
+              "description": "Aplica\u00e7\u00e3o vai comendo RAM at\u00e9 OOM Killer matar",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Elevation of Privilege": [
+            {
+              "threat": "Desserializa\u00e7\u00e3o de pickle/yaml sem sanitizar",
+              "impact": "Cr\u00edtico",
+              "description": "RCE trivial, nunca desserializar input n\u00e3o confi\u00e1vel",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 4
+            },
+            {
+              "threat": "Container rodando como root",
+              "impact": "Alto",
+              "description": "Se escapar do container, vira root no host",
+              "countermeasures": [
+                "USER directive no Dockerfile",
+                "runAsNonRoot no Kubernetes securityContext",
+                "Usar imagem distroless quando poss\u00edvel"
+              ],
+              "priority": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "type": "web_server",
+        "confidence": 0.9,
+        "threats": {
+          "Spoofing": [
+            {
+              "threat": "Certificado SSL vencido ou auto-assinado",
+              "impact": "Alto",
+              "description": "Man-in-the-middle fica f\u00e1cil, sempre renovar certificado",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Tampering": [
+            {
+              "threat": "XSS e CSRF n\u00e3o tratados",
+              "impact": "Alto",
+              "description": "J\u00e1 vi aplica\u00e7\u00e3o inteira comprometida por XSS stored",
+              "countermeasures": [
+                "CSP header configurado (Content-Security-Policy)",
+                "Escape de HTML na renderiza\u00e7\u00e3o (usar framework que j\u00e1 faz isso)",
+                "CSRF token em todos os forms"
+              ],
+              "priority": 3
+            }
+          ],
+          "Repudiation": [
+            {
+              "threat": "Access logs desabilitados ou n\u00e3o rotacionados",
+              "impact": "M\u00e9dio",
+              "description": "Disco enche ou n\u00e3o tem log quando precisa investigar",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 2
+            }
+          ],
+          "Information Disclosure": [
+            {
+              "threat": "Headers que exp\u00f5em tecnologia e vers\u00e3o",
+              "impact": "M\u00e9dio",
+              "description": "Server: nginx/1.18.0 facilita exploit conhecido",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 2
+            }
+          ],
+          "Denial of Service": [
+            {
+              "threat": "Sem prote\u00e7\u00e3o contra DDoS",
+              "impact": "Alto",
+              "description": "Sem CloudFlare ou WAF, qualquer script kiddie derruba",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Elevation of Privilege": [
+            {
+              "threat": "Nginx/Apache com CVE conhecido",
+              "impact": "Alto",
+              "description": "Sempre atualizar, CVEs cr\u00edticos saem direto",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "type": "app_server",
+        "confidence": 0.91,
+        "threats": {
+          "Spoofing": [
+            {
+              "threat": "Service-to-service sem mTLS",
+              "impact": "Alto",
+              "description": "Qualquer container na rede pode chamar seu servi\u00e7o",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Tampering": [
+            {
+              "threat": "Inje\u00e7\u00e3o SQL por concatena\u00e7\u00e3o de string",
+              "impact": "Cr\u00edtico",
+              "description": "NUNCA concatenar, sempre usar prepared statement",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 4
+            },
+            {
+              "threat": "Command injection via system() ou exec()",
+              "impact": "Cr\u00edtico",
+              "description": "Executar comando do sistema com input do user = game over",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 4
+            }
+          ],
+          "Repudiation": [
+            {
+              "threat": "Log s\u00f3 no stdout sem shipping pra centralizado",
+              "impact": "M\u00e9dio",
+              "description": "Container morre, log vai junto. Sempre usar ELK/Datadog",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 2
+            }
+          ],
+          "Information Disclosure": [
+            {
+              "threat": "Secrets hardcoded no c\u00f3digo fonte",
+              "impact": "Cr\u00edtico",
+              "description": "J\u00e1 achei AWS key hardcoded em .py commitado no git",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 4
+            },
+            {
+              "threat": "Ambiente de dev com dados de produ\u00e7\u00e3o",
+              "impact": "Cr\u00edtico",
+              "description": "LGPD/GDPR = multa pesada se vazar",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 4
+            }
+          ],
+          "Denial of Service": [
+            {
+              "threat": "Regex mal escrito causando ReDoS",
+              "impact": "Alto",
+              "description": "Input espec\u00edfico trava CPU 100%, cuidado com regex complexo",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            },
+            {
+              "threat": "Memory leak em loop ou cache sem limite",
+              "impact": "Alto",
+              "description": "Aplica\u00e7\u00e3o vai comendo RAM at\u00e9 OOM Killer matar",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Elevation of Privilege": [
+            {
+              "threat": "Desserializa\u00e7\u00e3o de pickle/yaml sem sanitizar",
+              "impact": "Cr\u00edtico",
+              "description": "RCE trivial, nunca desserializar input n\u00e3o confi\u00e1vel",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 4
+            },
+            {
+              "threat": "Container rodando como root",
+              "impact": "Alto",
+              "description": "Se escapar do container, vira root no host",
+              "countermeasures": [
+                "USER directive no Dockerfile",
+                "runAsNonRoot no Kubernetes securityContext",
+                "Usar imagem distroless quando poss\u00edvel"
+              ],
+              "priority": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": 6,
+        "type": "app_server",
+        "confidence": 0.89,
+        "threats": {
+          "Spoofing": [
+            {
+              "threat": "Service-to-service sem mTLS",
+              "impact": "Alto",
+              "description": "Qualquer container na rede pode chamar seu servi\u00e7o",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Tampering": [
+            {
+              "threat": "Inje\u00e7\u00e3o SQL por concatena\u00e7\u00e3o de string",
+              "impact": "Cr\u00edtico",
+              "description": "NUNCA concatenar, sempre usar prepared statement",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 4
+            },
+            {
+              "threat": "Command injection via system() ou exec()",
+              "impact": "Cr\u00edtico",
+              "description": "Executar comando do sistema com input do user = game over",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 4
+            }
+          ],
+          "Repudiation": [
+            {
+              "threat": "Log s\u00f3 no stdout sem shipping pra centralizado",
+              "impact": "M\u00e9dio",
+              "description": "Container morre, log vai junto. Sempre usar ELK/Datadog",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 2
+            }
+          ],
+          "Information Disclosure": [
+            {
+              "threat": "Secrets hardcoded no c\u00f3digo fonte",
+              "impact": "Cr\u00edtico",
+              "description": "J\u00e1 achei AWS key hardcoded em .py commitado no git",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 4
+            },
+            {
+              "threat": "Ambiente de dev com dados de produ\u00e7\u00e3o",
+              "impact": "Cr\u00edtico",
+              "description": "LGPD/GDPR = multa pesada se vazar",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 4
+            }
+          ],
+          "Denial of Service": [
+            {
+              "threat": "Regex mal escrito causando ReDoS",
+              "impact": "Alto",
+              "description": "Input espec\u00edfico trava CPU 100%, cuidado com regex complexo",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            },
+            {
+              "threat": "Memory leak em loop ou cache sem limite",
+              "impact": "Alto",
+              "description": "Aplica\u00e7\u00e3o vai comendo RAM at\u00e9 OOM Killer matar",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Elevation of Privilege": [
+            {
+              "threat": "Desserializa\u00e7\u00e3o de pickle/yaml sem sanitizar",
+              "impact": "Cr\u00edtico",
+              "description": "RCE trivial, nunca desserializar input n\u00e3o confi\u00e1vel",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 4
+            },
+            {
+              "threat": "Container rodando como root",
+              "impact": "Alto",
+              "description": "Se escapar do container, vira root no host",
+              "countermeasures": [
+                "USER directive no Dockerfile",
+                "runAsNonRoot no Kubernetes securityContext",
+                "Usar imagem distroless quando poss\u00edvel"
+              ],
+              "priority": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": 7,
+        "type": "web_server",
+        "confidence": 0.88,
+        "threats": {
+          "Spoofing": [
+            {
+              "threat": "Certificado SSL vencido ou auto-assinado",
+              "impact": "Alto",
+              "description": "Man-in-the-middle fica f\u00e1cil, sempre renovar certificado",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Tampering": [
+            {
+              "threat": "XSS e CSRF n\u00e3o tratados",
+              "impact": "Alto",
+              "description": "J\u00e1 vi aplica\u00e7\u00e3o inteira comprometida por XSS stored",
+              "countermeasures": [
+                "CSP header configurado (Content-Security-Policy)",
+                "Escape de HTML na renderiza\u00e7\u00e3o (usar framework que j\u00e1 faz isso)",
+                "CSRF token em todos os forms"
+              ],
+              "priority": 3
+            }
+          ],
+          "Repudiation": [
+            {
+              "threat": "Access logs desabilitados ou n\u00e3o rotacionados",
+              "impact": "M\u00e9dio",
+              "description": "Disco enche ou n\u00e3o tem log quando precisa investigar",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 2
+            }
+          ],
+          "Information Disclosure": [
+            {
+              "threat": "Headers que exp\u00f5em tecnologia e vers\u00e3o",
+              "impact": "M\u00e9dio",
+              "description": "Server: nginx/1.18.0 facilita exploit conhecido",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 2
+            }
+          ],
+          "Denial of Service": [
+            {
+              "threat": "Sem prote\u00e7\u00e3o contra DDoS",
+              "impact": "Alto",
+              "description": "Sem CloudFlare ou WAF, qualquer script kiddie derruba",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Elevation of Privilege": [
+            {
+              "threat": "Nginx/Apache com CVE conhecido",
+              "impact": "Alto",
+              "description": "Sempre atualizar, CVEs cr\u00edticos saem direto",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": 8,
+        "type": "web_server",
+        "confidence": 0.88,
+        "threats": {
+          "Spoofing": [
+            {
+              "threat": "Certificado SSL vencido ou auto-assinado",
+              "impact": "Alto",
+              "description": "Man-in-the-middle fica f\u00e1cil, sempre renovar certificado",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Tampering": [
+            {
+              "threat": "XSS e CSRF n\u00e3o tratados",
+              "impact": "Alto",
+              "description": "J\u00e1 vi aplica\u00e7\u00e3o inteira comprometida por XSS stored",
+              "countermeasures": [
+                "CSP header configurado (Content-Security-Policy)",
+                "Escape de HTML na renderiza\u00e7\u00e3o (usar framework que j\u00e1 faz isso)",
+                "CSRF token em todos os forms"
+              ],
+              "priority": 3
+            }
+          ],
+          "Repudiation": [
+            {
+              "threat": "Access logs desabilitados ou n\u00e3o rotacionados",
+              "impact": "M\u00e9dio",
+              "description": "Disco enche ou n\u00e3o tem log quando precisa investigar",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 2
+            }
+          ],
+          "Information Disclosure": [
+            {
+              "threat": "Headers que exp\u00f5em tecnologia e vers\u00e3o",
+              "impact": "M\u00e9dio",
+              "description": "Server: nginx/1.18.0 facilita exploit conhecido",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 2
+            }
+          ],
+          "Denial of Service": [
+            {
+              "threat": "Sem prote\u00e7\u00e3o contra DDoS",
+              "impact": "Alto",
+              "description": "Sem CloudFlare ou WAF, qualquer script kiddie derruba",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ],
+          "Elevation of Privilege": [
+            {
+              "threat": "Nginx/Apache com CVE conhecido",
+              "impact": "Alto",
+              "description": "Sempre atualizar, CVEs cr\u00edticos saem direto",
+              "countermeasures": [
+                "Revisar documenta\u00e7\u00e3o OWASP sobre essa amea\u00e7a",
+                "Fazer threat modeling espec\u00edfico para o contexto",
+                "Consultar time de seguran\u00e7a"
+              ],
+              "priority": 3
+            }
+          ]
+        }
+      }
+    ],
+    "summary": {
+      "total_components": 9,
+      "total_threats": 68,
+      "by_category": {
+        "Spoofing": 10,
+        "Tampering": 12,
+        "Repudiation": 9,
+        "Information Disclosure": 13,
+        "Denial of Service": 12,
+        "Elevation of Privilege": 12
+      },
+      "by_impact": {
+        "Cr\u00edtico": 17,
+        "Alto": 35,
+        "M\u00e9dio": 16,
+        "Baixo": 0
+      }
+    }
+  }
+}

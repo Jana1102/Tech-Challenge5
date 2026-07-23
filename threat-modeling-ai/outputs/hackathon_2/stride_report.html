@@ -1,0 +1,1629 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Modelagem de Ameaças - Hackathon FIAP - Arquitetura 2 - Azure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .architecture-image {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .component-card {
+            background: #f9f9f9;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .component-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .component-type {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .confidence-badge {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .threat-category {
+            margin-bottom: 25px;
+        }
+
+        .threat-category-title {
+            background: #764ba2;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .threat-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            border-left: 3px solid #ffc107;
+        }
+
+        .threat-item.critical {
+            border-left-color: #dc3545;
+        }
+
+        .threat-item.high {
+            border-left-color: #ff6b6b;
+        }
+
+        .threat-item.medium {
+            border-left-color: #ffc107;
+        }
+
+        .threat-item.low {
+            border-left-color: #28a745;
+        }
+
+        .threat-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .impact-badge {
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .impact-critical {
+            background: #dc3545;
+            color: white;
+        }
+
+        .impact-high {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .impact-medium {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .impact-low {
+            background: #28a745;
+            color: white;
+        }
+
+        .threat-description {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .countermeasures {
+            margin-top: 10px;
+        }
+
+        .countermeasures-title {
+            font-weight: bold;
+            color: #28a745;
+            margin-bottom: 5px;
+        }
+
+        .countermeasures ul {
+            margin-left: 20px;
+        }
+
+        .countermeasures li {
+            margin-bottom: 3px;
+            color: #555;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .summary-table th,
+        .summary-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .summary-table th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        .summary-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .recommendations {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+
+        .recommendations h3 {
+            color: #28a745;
+        }
+
+        .recommendations ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .recommendations li {
+            margin-bottom: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .section {
+                box-shadow: none;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ Relatório de Modelagem de Ameaças</h1>
+            <p>Hackathon FIAP - Arquitetura 2 - Azure</p>
+            <p>Gerado em: 2026-07-21 09:42:59</p>
+        </header>
+
+        <!-- Summary Statistics -->
+        <div class="section">
+            <h2>📊 Resumo Executivo</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">9</div>
+                    <div class="stat-label">Componentes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">68</div>
+                    <div class="stat-label">Ameaças Identificadas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">17</div>
+                    <div class="stat-label">Críticas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">35</div>
+                    <div class="stat-label">Altas</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Architecture Diagram -->
+        <div class="section">
+            <h2>🏗️ Arquitetura Analisada</h2>
+            <img src="data:image/png;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCALqA6IDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD3+iiigBn1paPaqOo36WMG5iC7cKvqacYuTsjOc4wi5SeiJri7trVC9xNHEoGSXYAU+CeO4jWSF1dCMgqcg/jXnmtzSXGnXkkjFmMTc/hXPeFfE82g3gSUs9jKf3iddn+0P8816Cy6UqblF6roeTHN4e1UWrJ9T2qjtUFtcR3UKywurxuoKspyCKqa3qA0rRby+Iz5ELOB6kDgfnXmv3dz1+ZcvMjkfG3xDj0Fzp+nKs1/j52Y5SL6+re1eU3fi3xBfSmSbV7vJ52xylF/JcCsqeeW6uJLidy8srF3Y9WY8k1NZtYIZGvormUYGxIJFj5zySxDdu2PxFeTUrSqSteyPErYmdWVr2RsaX458Q6TMHj1GWdAeYrljIpHpzyPwIr2Twj4wtPFNmzKPKu4wPNhJzj3HqK8M1vT4dOurf7O7mG5t0uEWQjegYfdbHX64GRjip/CerSaL4msbtGKx+YI5R6oxwf8fwqqNeUJ8stjShiJ058sndH0tRSD7ufalr1T2gooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooASiioLm4S3iaSQ4VRk0JNuyJlJRV2MvLuO0gMkh4HQdyfSuOurmS7naWQ8noOwHpUl9fPezlm4QcKvoKq16uGoKC5pbnzeOxrrS5Y7L8SpqeTpd0ACT5Tfyry+41e2gJVSZWH90/L/AN9V7U2mIdJuWuo1ffEw8txkYx3FeIeKPDj6LdebCC1jKfkbrsP90/0rtw+JjzOKM44JSipzOv8AA/xIg0y6FhqAkjsZWwjltwhJ7k8fL/8Arr1Lxdbtf+ENSjh+dntmK7T1wM8flXy9Xq3wy8ffZjF4f1eb9w3yWkzn7p/uH29PTp9OLMMHzJ1Ib9T1cLVXL7J7dDzutnQv7NRbma7nt1ulCi2S5jkaInPzMQinOMcA8HPOelbnjvwVcaFfSX1nEX0yVtwKD/UE/wAJ9vQ1xVfISjKnOzRxThKnP3lsXdUd5b1p5dRS+ml+Z5UD9fT51U/kMUzTbV7zU7S2jGWmmRF+pOKq4zXrHw38Ez20663qURjYA/ZomHPI++R246D/AOtTpU3UndFUacqtS6PVl+6PpS0Clr2T6BBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQBE8ixoXYhVAySe1cjqmotfS4XIiU/KB39zVnW79pZmtkOI0+97msevSwtCy55HgZjjXJunDZb+YVq6bY5InlHHVFP86p2SwNcr57AKOgPQmul7VeIqNe6jlwdFS959CtqH/IOuP8AcNcRdWsN7ayW1xGJIZBtZTXb6h/yDrj/AHDXHVxptO6PXS0PIdf0KbQ77y2y9u/MUv8AeHp9RWTXsWuxadNpMqapIkduf4z1VuxX3rx+QKsjBG3ID8rEYyPXFezhqrqQ97dHJUjyu6PaPhr48XUok0HWJQ10q7YJpD/rl9G/2v5/Xr1l58PvDF7L5smlxxuR1hdox+SkD9K+a0dopFkjdkdTuVlOCD6ivoX4b+LJvE+hul3/AMflmyxzMBw4I+VvqcHP0968zHYJRftEtDsw9WNX3Zq5s6X4N0DR5RNZ6bCsoOVdiXKn2LE4/Ct8YxwKdSc+tecoqOiR3xjGKskOoooqigooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA5nVtIlMrXEA3hhll7g+1YZ4OCCDXf9qz77SYLwFgAkn94D+frXZQxTj7sjyMXlqm3Onv2OQq3a6hNa4X78f8AdPb6VBqcQ0j5rySOKI8CV22qfbJ7+1Yl74n0eyh8xr6KU9kgYSMfy6fjiu+8Kke55Cp1qcrJNM7Se7iutMuCjfN5Zyp6ivL9b8Z2em7oLPbdXQ44PyIfc9/oPzFYOseLbzWDLBGPs9oY3/dqeW+U/eP9P51yFFLCR5rvY9JVZqKUty3qGp3mqXHnXkzSN/COy+wHaqlKAScDkmvRPCfwp1HWPLutXL2FmeRHj99IPp/CPc8+1dVSrToxu9EKFOdR2RxGlaRqGt3q2enWsk8zdlHCj1Y9APc19BeAPCH/AAiOkPHNIsl7csHnZRwMdFHqBk8+9buj6Hp2hWa2mm2iW8Q67Ryx9SepP1rUrxsVi5VvdWiPSoYZU9XuLRRRXGdYUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQBXnt4rqBoZ4klicbWR1ypHuDXlnir4SrJvuvDxCN1NpI3B/3GPT6H869aoq4VZQd4kTpxmrM+U5rS5sLua2u4JIZ40cNHIuCPlNTeHfCmr+J7nytOtiY1OJLiQbY0+p/oOa+lb7RdN1Qqb6xt7kqMKZYgxA9M1ZtrSCzgWC2hSGJBhUjUKo+gFdv9oSULJanI8GnK7ehyHhP4caV4a2XEii8vxz58i8If9he316129J+NLXDOcpu8nc7IQjBWQtFFFSUFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAJXM+ILq8tdY02a1kkKQxTzTQKTiVFMeRjuQrMR7101VntYnu4rpkJmiVlRsngNjPH/ARSA5671OW817TvskzfYI7kROyNxM7RO+PcKAv4t7U7S9Rvb22sbewjsrXFlHcygwkp8xICIoYbfutzzjjg1rw6PYW0FvBBbLHFbSmWJFJAVjuyf/Hm/Oov7B0/bbqsMkYto/Kj2TOp2f3SQ3zLx0bNCAoDV9R+x3t462xjS5e0giCsCW83y1ZmzwOeQB757VK+oapB9ttnSCe7hjjmjkhhYLsZiDlNxJK7WOA3zcAYNaTaZZfYprRoFaCdneRGJIJZizH8yTUUWi2cMM0MYuAJiDJJ9pl81sdP3m7d+v8AOgDMh1TUb5hbWV1YtLHB5sssttIqsxZlCbN+5CNh3ZJx6Vi6hPe6i93qkE0EOzR1uIQ8DNJDvD7tj7xtbj72PTjjnqG8O6Y8ao0Mg2hlLrPIruGOWDMG3Nk8/MTVo6XZM0n+jpiSAW7qPumMZwuOmPmNMB9gJvsUX2iRJJSg3OiFQfwJP86t9qrWtvHa26wxGQogwu+RnP8A30xJP51Z7UCWwtFV7mE3FrLCsjxM6kB0OCp9RXmCeJfE1hqTaf8AaPPnWTyxG0Ybc2cdetAz1eiq1p9p+yx/ayn2jb+88sELn2zVmgAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAErlNFWSbUbiaS31Ryl5cKLg3h8gAOwA8vze3T7n+NdXWZBollb3TXERukdpGkKi7l8ssxyTs3bep9KQHN3Gt6xcaCZXktoXu9MmuYmhR90RQLnnd1Ibg8bT/erWkvNUim02yWazEk0Eks07xNgbNnRd/wDtd29/Y3xo1gsMMP2YGOGBrdFLMR5bY3L15ztHWnxaZaxGAhXZoI2jjMkrOQrYyCWJz90dfSmBk6ZrlxdaxHaSsksM8TyxvHaSwhdpXgM/EgIb7y46dOa6Wsqz0KwsJ454Y5RJGhjQyTyPsU4+VQzHA4HArVoAWiiigArL/saz/ts6v5eboxhMnoPf644rUooAoPuso7m4Jubncd/lJhivAGFHH1q8DkA9KWq32dftn2rL+Z5fl43HbjOenTPvQBZoqtbSSywI88BglI+aMsG2/iKs0AFFFFABRRRQAUUUUAFFRSyrEu485OAB3NRLcMSB9mmGT1IXj9aLCuWqKgkmZDjyZG46rj/GhJWaMt5Ui4/hbGT+tFguTUVWFyxIH2aYZOMkLx+tOeZkIHkyPx1XH+NFmF0WKKgWVmQt5Ugx/CcZP60z7Q5YD7NMMnGSFwP1p2C5aoqu87RtjyZH4zlQMfzpVlYxlvKkXH8Jxk/rSsFyaiqwuGLY+zTDJxkhcD9adJOyHAglfjOVxj+dFmF0WKKgWVmQt5Mi4/hOMn9aZ9ocsB9mmGTjJC4H607BctUVXedo2x5Mj8ZyoGP50qysYy3lSLj+E4yf1pWC5NRVYXLEgG2mXJxkhcD9adJOyHAglfjquMfzoswuixRUCys0e7yZBj+E4z/OmC5ckA20wz3IXA/WnYLlqiq8k7If9TK3HVcY/nSrKzR7jFIuP4TjJ/WlYLk1FVhcsSAbaZcnGSFwP1p0k7IcCCV+Oq4x/OizC6LFFQLKzR7vJkGP4TjP86aLh2IX7NMM9yFwP1oC5ZoqtJMyHAglcY6rjH86csrtHu8p1I/hOMn9aLBcnoqsLhyQDbTLkdTtwP1pXnZDgQSv7rjH86LMLosUVAsrtHu8pwR/CcZP600XDsQv2aYZ7kLgfrQFyzRVaSZkOBBK4x1XGP505ZXaPd5TqR/CcZP60WC5NRVcXDkgG2mXI6nbgfrSvOyHAglfjquMfzoswuixRUAlYx7vKkGP4TjJ/WmrcOzY+zTDPdguB+tAXLNFV3nZDt8iV+OqgY/nSrKxj3eVIMfwnGT+tFguTUVXW4ctg20y57nbgfrSvOyHAglfjquMfzoswuixRUAlYx7vKkGP4TjJ/WmrcOzY+zTDPdguB+tAXLNFVnnZGwIJWGOq4x/OnCVjHu8qQY/hOM/zosFyaiq63Ds2Ps8y57nbgfrSvOytgQSv7rjH86LMLonoqESsY9/kyAj+E4z/ADpqzszBTbzLnuQuB+tAyzRVZ52RsCCVhjquMfzpwlYx7vKcY/hOM/zosK5NRVdbh2bH2eZc9ztwP1pXnZWwIJX91xj+dFmF0WKKhErGPf5MgP8AdOM/zpi3Ds2DbTLnu23A/WiwyzRVd53VsCCV/dcY/nSiVjHu8pwf7pxn+dFhXJqKrLcMW2m2mAI6ttwP1p0k7K20W8r+64x/OizC6J6KiErGPf5MgP8AdOM/zpi3Ds2DbTKD3bbgfrQMs0VWe48uZY2R8OcBuMZqzQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAlFeH6z8VvFFnq/iK3s38MJDpNx5UUF4ZRc3IzgCNQ/wA7cc9K7y9+I+h6DYabJ4lnfSby+tluPsjwyyNHkcqSqHkHjnH0pLVXB72O0ozXOXvjXw5pvh631671eBNMuADDNyxkz2VQNxPqMZGDnoa5TVPHpvvEXgp/Dep+ZpOq3c8NyfIx5oTbx867lwSemKfWwdLnp1LXHP8AEvwjHptxqJ1lPsdvP9nebyJdrSf3U+X956nZnA56VMfiD4WHh6LXjrEf9mSTCATiNzh/7rLt3KfqB60AdVRXM6N468M+ILi8g0vV4LiSyUtPgMoVQcFgWADLx95cjp6iuL8QfFSxvtY8PWnhPXkkaXV4ba+jWDlomOCB5i9P9pfz6UdbB0uetUVxfxE8Y3HgvQIbu2topri5uFtYnuGKxRMwJ3uRztGOnH1qpp3i3VdI0yfVvGt5oaaU/lfZLzRxNLE5YtkN1PZecY560LUDv6Kw77xVoumajDYXt+kNxLbvcqHVtoiUZZ2bG1R9SK5e9+MfhBNCv9S0/UDfNaKMQiGWPe7Z2Llk4ztPPagNz0SiuGsPif4XufCFv4kvNQSzt3ZYpUYOxWbapaNRt3Pt3dVGO9W/+FleEPsFjf8A9twra30jRQysjgF1xkN8vydR97HUUNWBHXUVw3/C2/An2GO8/wCEgh8l5TEoMUm/cADym3cByPmIx71e1z4h+FPDksCarrMUL3EQmiWNHl3IejfIpwD2J69qAOsoqGGVJ4UljO5HUMpx1BqagAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAK89tDO8LyoGaF98ZP8LYxn9ajWZ4xO92YooUb5G3fw8ctnoc1cqKWKOeFo5UV0bgq65B/CgCWiqxEwuy5dPs3l/dx8wbPXPpin29xFdQRzwOJIpBlWHQigCaiiigAooooAr3KNIsYXtIpP0zU9V7lmRYypxmRQfpmrAo6C6i0UUUDCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAhmEZMfmf3xt+tTVWuFZ2h287ZAx+mDVmgAooooAKKKKACiiigAooooAKKKKACiiigDwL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+IH/AF92v/omgDv6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCtcMyNDtON0gU/TBqzUMxjBj8z++Nv1qagAooooAKKKKACiiigAooooAKKKKAKh/wCQuv8A1wP/AKEKt1UP/IXX/rgf/QhVugAooooAqy/600yny/600ygAooooA4jxvBBc+IfDUdzo/wDa8Rkuc2eyJt/7rriVlXjr1rGktrdvA9qyWK3en3WuRyQ6UqqRFGZcGDa+1QQwbKnCqSV6DNehXWlQXmqafqEjyCWxMhiCkbTvXad3HpWXceEraf7X5V9fWv2i8jvQITGRDMuPmQMjD5sAsDkZ9MmklYHqYV5oEbQ2dza+DUj02CSQ3WhslsnnlgoWYKjGN2XBwHYdTjkDNfxNYeGdT+Gk17YaRZ+XCmyAPaqslsfNG9AGGY8NuBXiupPh++JRv+Er1oSIGG8Jbcg44K+Rt428HGeTzS/8IpYN4bm0MyXPkTMXmmLgyyOz72cnGMs3PTHoBTEzTsNNsNKtvs2nWNtZwbi3lW8Sxrn1woxVqiigaCiiigCe3+6amqG3+6amoAKKKKAPNtR/5Cd3/wBdn/maKNR/5Cd3/wBdn/maKAPSaKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCtcsyrFtOMyqD9M1Y71FMyKE3jOXAH17VL3piFooopDCiiigBkv+qNVatS/wCqNVaACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigByf6xfrVuqif6xfrVugAooooAK878H3EMHxG8f+bKiZurXG9gM/ua9ErktW+HHhHXNSm1LUtEiuLybBklLupbAwOjAdAKAOk+32f/P1B/38FH2+z/5+oP8Av4K4/wD4U/4B/wChcg/7+yf/ABVH/Cn/AAD/ANC5B/39k/8AiqAOw+32f/P1B/38FH2+z/5+oP8Av4K4/wD4U/4B/wChcg/7+yf/ABVH/Cn/AAD/ANC5B/39k/8AiqAOw+32f/P1B/38FH2+z/5+oP8Av4K4/wD4U/4B/wChcg/7+yf/ABVH/Cn/AAD/ANC5B/39k/8AiqAOw+32f/P1B/38FH2+z/5+oP8Av4K4/wD4U/4B/wChcg/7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AooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCof+Quv/AFwP/oQq3VQ/8hdf+uB/9CFW6ACiiigCtKP3hqPB9Ku0UAUsH0owfSrtFAFLB9KMH0q7RQBSwfSjB9Ku0UAUsH0owfSrtFAFLB9KMH0q7RQBDB0P1qaiigAooooA821H/kJ3f/XZ/wCZoo1H/kJ3f/XZ/wCZooA9JooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigDOmmEGopI6ylDCVykTPzkf3Qal/tGD/nndf+Asv/AMTVyigCn/aMH/PO6/8AAWX/AOJo/tGD/nndf+Asv/xNXKKAKf8AaMH/ADzuv/AWX/4mj+0YP+ed1/4Cy/8AxNXKKAKf9owf887r/wABZf8A4mj+0YP+ed1/4Cy//E1cooAp/wBowf8APO6/8BZf/iaP7Rg/553X/gLL/wDE1cooAp/2jB/zzuv/AAFl/wDiaP7Rg/553X/gLL/8TVyigCn/AGjB/wA87r/wFl/+Jo/tGD/nndf+Asv/AMTVyigCn/aMH/PO6/8AAWX/AOJo/tGD/nndf+Asv/xNXKKAKf8AaMH/ADzuv/AWX/4mj+0YP+ed1/4Cy/8AxNXKKAKf9owf887r/wABZf8A4mj+0YP+ed1/4Cy//E1cooA4G70+4mvZ5Vtrna8jMP8AR36E/Siu+ooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigBKSlrkfiB4jm8NeGJLm1ZVu5pFhgLDO0nknHsAf0pwi5yUV1JlJRi2zrSaK8W8MeLdW1awkNzfytcRSbWIcjIPIOB+I/CtxdY1FWBF7NntliRXasvqPqjyp5vShLlaZ6dSdKxPDupSalYkzEGVGwxAxn0P+fStokAZJwB1rjnBwk4voenRqxqwU47MfRVW2vLa9jL2txDOqnBaJwwB/Clku7aK4S3e5iSaTlI2cBm+g71JoWaKpWGo2+owtLbszIrmM7kK8jr1q7QAUUUUAFFFFABRVHUNTs9Mg868nWFSdoyCST7AcmnwXsF0F8mZHLIJAoPO09CR1FAFuiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAErxD4x6r9p12101GylrFvcD++/r/AMBA/Ova5HVIyzEAKMknsK+Ydf1BtY1691Bs4nmZlz2X+Efliu7L6TlU5uxw42pywUe5P4Ruza615JOEuUKf8CHI/r+dd6Wryu2Msd3C8ClplkVkUD7zZ4FeoSbo5XjcYZGKsPQivZVr2PmsZDVSOi8IXoi1Vrcn5Zl4/wB5ef5Zrubj/UP/ALh/lXktrdtaXsNwucxOGx6+1esqVuLXKtlZE4PsRXjZjT5anMup7eT1uak4PocP4Qb+ynsWdyLbU4m5PQSox/mtKpa98TaZrD523V1IkA9IkXA/M5Nbb+Flk8MQ6Obsh4W3JcCPBB3E9M+hI61cl0SN59LeKXy49PJ2ptzuGMdc8VwdT11sYsWv6gujSOGWa8l1BrSAuoCrk8Zx6VoXY1XStC1C6m1T7TMsW6M/Z1TYR/P8aF8MRf2XNZSXTlnuDcxyoNrRv2xyelSNo+oXGm3dpfasbkzx7Fb7OqCP1OAeafQfUz31DV7LSYLiS6jmuNQeGKBDGAsBYHJJH3v8asJc6ppWs2dre3y30N4GVG8lY2jdRnt1Bq/eaJFe6Rb2Mkzq9uEMcycFWUYDVBbaFcC/jvdR1J7yaFWWAeUI1TI5OB1NLqBnaJqt7e6kVvdSEFwjHzNOa3C4HONrHk+tNivdd1DS5tatr6KCFd7x2ZgDBlUn7zdcnHatGPQLqTULa71DVDdi2YtEogWPk+pHWoD4WuEiktLXV5oNOlYlrYRKSAeoV+oFAdTN1N7nVL/w9eRXbQC5y0a+UreU23k89fxqXSLW+XxnqQfUXdo1iMreSo84beB/s/hW5NoiPcaW8MnlR6eTtTbncNuMZzxTDos0evvqdvemJZgouITEG8zb0wc/LT6h0NyiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAOS+IOq/wBl+Dr1lbEtwvkR/VuD/wCO5P4V89la9Q+L2p+bf2Wlo3ywoZpB7twv6A/nXmyNsbNfQZbSUaXM+p4OPq81RpdDoPh5pQ1TxnZCRf3VsTcP7ben/j22u58XWwtddkZB8kwEgx69D+o/WvMByoPY9KuaVMIb4pztlTH/AAIcj9M10ywzVT2qlpa1jgnXU6Xs3HW97nRs9eneDr4XugQqTl4SYm/Dp+hFeUs9db8P7/ytVmsmPyzJuXPqv/1ifyrlzClzUrrpqa5bU9nWS76HplFFRSypDE0rnaiKWYnsBXgH1Blz+ILO21uLSZBJ58oGGAGxSc4BOc5OPTvWxXmUs8t7pd9eDTtQN3Pci6iuEgzGqp90Zz2Ga6HVbrTNR0Gz1K5s1u55VCW0POTI3VePcfpR0DqdZRXALoqaHdeHUOPPkuWaZu24gcD2HStRnVvGOrBWBK6cAR6HNJsDq6K89tbYad4FOsW5f7c0GzzNx+RC+MKOgq5pmm3UGp2F1aacllC3Ezi98zz1IzyO5707ah0O3ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA+afE2o/wBr+I9Qvs5WSYhPdF+Vf0ArJGScYzXa61aWw1m+xbxD/SH/AIB607QLS2Ou2WbeI/v1/gHqK+tSUKCt2/Q+Tu51Ne5283gC1vPCVjYHEV9bwjbLjOHPLA+oyT9K8n1GyutGvmguYmjuIHDEeuPT1BFfSY+6K4D4i28EkVtI8MbOAw3MoJ/OvIy/FTdT2b1TPSzDC0401Ujo0cDvyMjoat6XfHTtVtbsEgRSAtjuv8Q/LNZO5sfeP5102hwQySW++KNv3g+8oPevXqpOnJM8ik7VI2PYlOVB9RUN1bRXls9vMpaORdrAMRkfUVOv3RS18kz7COxDBbxW9slvEgWJFCKg6ADtWUfCmimKKM2r7IsmNftEgC564+ats9KWgZinw3pRtHtXtC8LuHKtK7HI7gk5H4VLaaFpti7va2oiZ4vKYhm5X8/161qUtAFGDT7W3sFsY4V+zBSvltyCD1HPWq1l4c0rT5xcWtqElUEKxdm2564yeK1u1LR1AKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/2Q==" alt="Architecture Diagram" class="architecture-image">
+        </div>
+
+        <!-- Components Identified -->
+        <div class="section">
+            <h2>🔍 Componentes Identificados</h2>
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tipo de Componente</th>
+                        <th>Confiança</th>
+                        <th>Ameaças</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                    
+                <tr>
+                    <td>#0</td>
+                    <td>user</td>
+                    <td>95.00%</td>
+                    <td>6</td>
+                </tr>
+            
+                <tr>
+                    <td>#1</td>
+                    <td>auth_service</td>
+                    <td>94.00%</td>
+                    <td>7</td>
+                </tr>
+            
+                <tr>
+                    <td>#2</td>
+                    <td>api_gateway</td>
+                    <td>96.00%</td>
+                    <td>7</td>
+                </tr>
+            
+                <tr>
+                    <td>#3</td>
+                    <td>app_server</td>
+                    <td>92.00%</td>
+                    <td>10</td>
+                </tr>
+            
+                <tr>
+                    <td>#4</td>
+                    <td>web_server</td>
+                    <td>90.00%</td>
+                    <td>6</td>
+                </tr>
+            
+                <tr>
+                    <td>#5</td>
+                    <td>app_server</td>
+                    <td>91.00%</td>
+                    <td>10</td>
+                </tr>
+            
+                <tr>
+                    <td>#6</td>
+                    <td>app_server</td>
+                    <td>89.00%</td>
+                    <td>10</td>
+                </tr>
+            
+                <tr>
+                    <td>#7</td>
+                    <td>web_server</td>
+                    <td>88.00%</td>
+                    <td>6</td>
+                </tr>
+            
+                <tr>
+                    <td>#8</td>
+                    <td>web_server</td>
+                    <td>88.00%</td>
+                    <td>6</td>
+                </tr>
+            
+                    
+                </tbody>
+            </table>
+        </div>
+
+        <!-- STRIDE Analysis -->
+        <div class="section">
+            <h2>🎯 Análise STRIDE Detalhada</h2>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <span class="component-type">user #0</span>
+                    <span class="confidence-badge">95.00% confiança</span>
+                </div>
+            <div class="threat-category"><div class="threat-category-title">Spoofing</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Login sem MFA ou autenticação fraca</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Senha vazada já permite acesso total, vi isso acontecer 2x</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Tampering</div>
+                        <div class="threat-item medium">
+                            <div class="threat-title">
+                                <span>Input malicioso do usuário</span>
+                                <span class="impact-badge impact-medium">
+                                    Médio
+                                </span>
+                            </div>
+                            <div class="threat-description">Usuário pode tentar SQL injection, XSS, etc</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Repudiation</div>
+                        <div class="threat-item medium">
+                            <div class="threat-title">
+                                <span>Falta de audit log de ações do usuário</span>
+                                <span class="impact-badge impact-medium">
+                                    Médio
+                                </span>
+                            </div>
+                            <div class="threat-description">Quando algo quebra, ninguém sabe quem fez</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Information Disclosure</div>
+                        <div class="threat-item medium">
+                            <div class="threat-title">
+                                <span>Dados sensíveis expostos na UI</span>
+                                <span class="impact-badge impact-medium">
+                                    Médio
+                                </span>
+                            </div>
+                            <div class="threat-description">CPF, email, telefone aparecem sem máscara</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Denial of Service</div>
+                        <div class="threat-item medium">
+                            <div class="threat-title">
+                                <span>Sem rate limit nas requisições</span>
+                                <span class="impact-badge impact-medium">
+                                    Médio
+                                </span>
+                            </div>
+                            <div class="threat-description">Bot pode sobrecarregar fazendo milhares de requests</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Elevation of Privilege</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>IDOR - acesso a recursos de outros users</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Clássico: mudar ID na URL e acessar dados alheios</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div></div>
+            <div class="component-card">
+                <div class="component-header">
+                    <span class="component-type">auth_service #1</span>
+                    <span class="confidence-badge">94.00% confiança</span>
+                </div>
+            <div class="threat-category"><div class="threat-category-title">Spoofing</div>
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>JWT sem verificação de assinatura</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">Cliente forja token válido, sempre validar signature</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Sempre validar signature com a chave pública</li><li>Usar biblioteca confiável (PyJWT, jsonwebtoken), não implementar do zero</li><li>Verificar claims: exp, iss, aud</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>OAuth redirect_uri não validado</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Atacante redireciona código de auth pra ele</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Tampering</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Token sem claim de exp (expiration)</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Token vive pra sempre se não tiver expiração</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Repudiation</div>
+                        <div class="threat-item medium">
+                            <div class="threat-title">
+                                <span>Login/logout sem audit log</span>
+                                <span class="impact-badge impact-medium">
+                                    Médio
+                                </span>
+                            </div>
+                            <div class="threat-description">Não detecta tentativa de brute force</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Information Disclosure</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Token com dados sensíveis no payload</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">JWT é Base64, não é criptografia, qualquer um decodifica</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Denial of Service</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Sem rate limit em /login</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Brute force de senha sem throttling</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Elevation of Privilege</div>
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>Role/scope manipulation no token</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">User vira admin mudando claim no JWT</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div></div>
+            <div class="component-card">
+                <div class="component-header">
+                    <span class="component-type">api_gateway #2</span>
+                    <span class="confidence-badge">96.00% confiança</span>
+                </div>
+            <div class="threat-category"><div class="threat-category-title">Spoofing</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>API Key simples sem rotação</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">API key vaza no github e fica lá pra sempre</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>OAuth 2.0 ou mTLS para service-to-service</li><li>Rate limiting por client_id</li><li>Política de rotação automática a cada X meses</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Tampering</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Payload sem validação de schema</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Aceitar qualquer JSON sem validar é pedir pra dar ruim</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Repudiation</div>
+                        <div class="threat-item medium">
+                            <div class="threat-title">
+                                <span>Logs de API sem correlation ID</span>
+                                <span class="impact-badge impact-medium">
+                                    Médio
+                                </span>
+                            </div>
+                            <div class="threat-description">Impossível rastrear uma request end-to-end</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Information Disclosure</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>GraphQL introspection em produção</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Expõe todo schema da API, desabilitar em prod</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="threat-item medium">
+                            <div class="threat-title">
+                                <span>Erro 500 retornando stack trace completo</span>
+                                <span class="impact-badge impact-medium">
+                                    Médio
+                                </span>
+                            </div>
+                            <div class="threat-description">Vazamento de paths internos e tecnologias usadas</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Denial of Service</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Sem rate limiting por cliente</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Um cliente mal comportado derruba pra todo mundo</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Redis com sliding window ou token bucket</li><li>API Gateway já tem rate limit built-in (AWS API Gateway, Kong)</li><li>Fail2ban para bloquear IPs abusivos</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Elevation of Privilege</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Bypass de auth mudando header ou método HTTP</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Já vi GET público e POST protegido no mesmo endpoint</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div></div>
+            <div class="component-card">
+                <div class="component-header">
+                    <span class="component-type">app_server #3</span>
+                    <span class="confidence-badge">92.00% confiança</span>
+                </div>
+            <div class="threat-category"><div class="threat-category-title">Spoofing</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Service-to-service sem mTLS</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Qualquer container na rede pode chamar seu serviço</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Tampering</div>
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>Injeção SQL por concatenação de string</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">NUNCA concatenar, sempre usar prepared statement</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>Command injection via system() ou exec()</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">Executar comando do sistema com input do user = game over</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Repudiation</div>
+                        <div class="threat-item medium">
+                            <div class="threat-title">
+                                <span>Log só no stdout sem shipping pra centralizado</span>
+                                <span class="impact-badge impact-medium">
+                                    Médio
+                                </span>
+                            </div>
+                            <div class="threat-description">Container morre, log vai junto. Sempre usar ELK/Datadog</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Information Disclosure</div>
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>Secrets hardcoded no código fonte</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">Já achei AWS key hardcoded em .py commitado no git</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>Ambiente de dev com dados de produção</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">LGPD/GDPR = multa pesada se vazar</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Denial of Service</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Regex mal escrito causando ReDoS</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Input específico trava CPU 100%, cuidado com regex complexo</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Memory leak em loop ou cache sem limite</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Aplicação vai comendo RAM até OOM Killer matar</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Elevation of Privilege</div>
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>Desserialização de pickle/yaml sem sanitizar</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">RCE trivial, nunca desserializar input não confiável</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Container rodando como root</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Se escapar do container, vira root no host</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>USER directive no Dockerfile</li><li>runAsNonRoot no Kubernetes securityContext</li><li>Usar imagem distroless quando possível</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div></div>
+            <div class="component-card">
+                <div class="component-header">
+                    <span class="component-type">web_server #4</span>
+                    <span class="confidence-badge">90.00% confiança</span>
+                </div>
+            <div class="threat-category"><div class="threat-category-title">Spoofing</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Certificado SSL vencido ou auto-assinado</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Man-in-the-middle fica fácil, sempre renovar certificado</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Tampering</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>XSS e CSRF não tratados</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Já vi aplicação inteira comprometida por XSS stored</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>CSP header configurado (Content-Security-Policy)</li><li>Escape de HTML na renderização (usar framework que já faz isso)</li><li>CSRF token em todos os forms</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Repudiation</div>
+                        <div class="threat-item medium">
+                            <div class="threat-title">
+                                <span>Access logs desabilitados ou não rotacionados</span>
+                                <span class="impact-badge impact-medium">
+                                    Médio
+                                </span>
+                            </div>
+                            <div class="threat-description">Disco enche ou não tem log quando precisa investigar</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Information Disclosure</div>
+                        <div class="threat-item medium">
+                            <div class="threat-title">
+                                <span>Headers que expõem tecnologia e versão</span>
+                                <span class="impact-badge impact-medium">
+                                    Médio
+                                </span>
+                            </div>
+                            <div class="threat-description">Server: nginx/1.18.0 facilita exploit conhecido</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Denial of Service</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Sem proteção contra DDoS</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Sem CloudFlare ou WAF, qualquer script kiddie derruba</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Elevation of Privilege</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Nginx/Apache com CVE conhecido</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Sempre atualizar, CVEs críticos saem direto</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div></div>
+            <div class="component-card">
+                <div class="component-header">
+                    <span class="component-type">app_server #5</span>
+                    <span class="confidence-badge">91.00% confiança</span>
+                </div>
+            <div class="threat-category"><div class="threat-category-title">Spoofing</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Service-to-service sem mTLS</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Qualquer container na rede pode chamar seu serviço</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Tampering</div>
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>Injeção SQL por concatenação de string</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">NUNCA concatenar, sempre usar prepared statement</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>Command injection via system() ou exec()</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">Executar comando do sistema com input do user = game over</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Repudiation</div>
+                        <div class="threat-item medium">
+                            <div class="threat-title">
+                                <span>Log só no stdout sem shipping pra centralizado</span>
+                                <span class="impact-badge impact-medium">
+                                    Médio
+                                </span>
+                            </div>
+                            <div class="threat-description">Container morre, log vai junto. Sempre usar ELK/Datadog</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Information Disclosure</div>
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>Secrets hardcoded no código fonte</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">Já achei AWS key hardcoded em .py commitado no git</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>Ambiente de dev com dados de produção</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">LGPD/GDPR = multa pesada se vazar</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Denial of Service</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Regex mal escrito causando ReDoS</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Input específico trava CPU 100%, cuidado com regex complexo</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Memory leak em loop ou cache sem limite</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Aplicação vai comendo RAM até OOM Killer matar</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Elevation of Privilege</div>
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>Desserialização de pickle/yaml sem sanitizar</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">RCE trivial, nunca desserializar input não confiável</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Container rodando como root</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Se escapar do container, vira root no host</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>USER directive no Dockerfile</li><li>runAsNonRoot no Kubernetes securityContext</li><li>Usar imagem distroless quando possível</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div></div>
+            <div class="component-card">
+                <div class="component-header">
+                    <span class="component-type">app_server #6</span>
+                    <span class="confidence-badge">89.00% confiança</span>
+                </div>
+            <div class="threat-category"><div class="threat-category-title">Spoofing</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Service-to-service sem mTLS</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Qualquer container na rede pode chamar seu serviço</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Tampering</div>
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>Injeção SQL por concatenação de string</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">NUNCA concatenar, sempre usar prepared statement</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>Command injection via system() ou exec()</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">Executar comando do sistema com input do user = game over</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Repudiation</div>
+                        <div class="threat-item medium">
+                            <div class="threat-title">
+                                <span>Log só no stdout sem shipping pra centralizado</span>
+                                <span class="impact-badge impact-medium">
+                                    Médio
+                                </span>
+                            </div>
+                            <div class="threat-description">Container morre, log vai junto. Sempre usar ELK/Datadog</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Information Disclosure</div>
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>Secrets hardcoded no código fonte</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">Já achei AWS key hardcoded em .py commitado no git</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>Ambiente de dev com dados de produção</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">LGPD/GDPR = multa pesada se vazar</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Denial of Service</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Regex mal escrito causando ReDoS</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Input específico trava CPU 100%, cuidado com regex complexo</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Memory leak em loop ou cache sem limite</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Aplicação vai comendo RAM até OOM Killer matar</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Elevation of Privilege</div>
+                        <div class="threat-item critical">
+                            <div class="threat-title">
+                                <span>Desserialização de pickle/yaml sem sanitizar</span>
+                                <span class="impact-badge impact-critical">
+                                    Crítico
+                                </span>
+                            </div>
+                            <div class="threat-description">RCE trivial, nunca desserializar input não confiável</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Container rodando como root</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Se escapar do container, vira root no host</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>USER directive no Dockerfile</li><li>runAsNonRoot no Kubernetes securityContext</li><li>Usar imagem distroless quando possível</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div></div>
+            <div class="component-card">
+                <div class="component-header">
+                    <span class="component-type">web_server #7</span>
+                    <span class="confidence-badge">88.00% confiança</span>
+                </div>
+            <div class="threat-category"><div class="threat-category-title">Spoofing</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Certificado SSL vencido ou auto-assinado</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Man-in-the-middle fica fácil, sempre renovar certificado</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Tampering</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>XSS e CSRF não tratados</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Já vi aplicação inteira comprometida por XSS stored</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>CSP header configurado (Content-Security-Policy)</li><li>Escape de HTML na renderização (usar framework que já faz isso)</li><li>CSRF token em todos os forms</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Repudiation</div>
+                        <div class="threat-item medium">
+                            <div class="threat-title">
+                                <span>Access logs desabilitados ou não rotacionados</span>
+                                <span class="impact-badge impact-medium">
+                                    Médio
+                                </span>
+                            </div>
+                            <div class="threat-description">Disco enche ou não tem log quando precisa investigar</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Information Disclosure</div>
+                        <div class="threat-item medium">
+                            <div class="threat-title">
+                                <span>Headers que expõem tecnologia e versão</span>
+                                <span class="impact-badge impact-medium">
+                                    Médio
+                                </span>
+                            </div>
+                            <div class="threat-description">Server: nginx/1.18.0 facilita exploit conhecido</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Denial of Service</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Sem proteção contra DDoS</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Sem CloudFlare ou WAF, qualquer script kiddie derruba</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Elevation of Privilege</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Nginx/Apache com CVE conhecido</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Sempre atualizar, CVEs críticos saem direto</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div></div>
+            <div class="component-card">
+                <div class="component-header">
+                    <span class="component-type">web_server #8</span>
+                    <span class="confidence-badge">88.00% confiança</span>
+                </div>
+            <div class="threat-category"><div class="threat-category-title">Spoofing</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Certificado SSL vencido ou auto-assinado</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Man-in-the-middle fica fácil, sempre renovar certificado</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Tampering</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>XSS e CSRF não tratados</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Já vi aplicação inteira comprometida por XSS stored</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>CSP header configurado (Content-Security-Policy)</li><li>Escape de HTML na renderização (usar framework que já faz isso)</li><li>CSRF token em todos os forms</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Repudiation</div>
+                        <div class="threat-item medium">
+                            <div class="threat-title">
+                                <span>Access logs desabilitados ou não rotacionados</span>
+                                <span class="impact-badge impact-medium">
+                                    Médio
+                                </span>
+                            </div>
+                            <div class="threat-description">Disco enche ou não tem log quando precisa investigar</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Information Disclosure</div>
+                        <div class="threat-item medium">
+                            <div class="threat-title">
+                                <span>Headers que expõem tecnologia e versão</span>
+                                <span class="impact-badge impact-medium">
+                                    Médio
+                                </span>
+                            </div>
+                            <div class="threat-description">Server: nginx/1.18.0 facilita exploit conhecido</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Denial of Service</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Sem proteção contra DDoS</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Sem CloudFlare ou WAF, qualquer script kiddie derruba</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div><div class="threat-category"><div class="threat-category-title">Elevation of Privilege</div>
+                        <div class="threat-item alto">
+                            <div class="threat-title">
+                                <span>Nginx/Apache com CVE conhecido</span>
+                                <span class="impact-badge impact-alto">
+                                    Alto
+                                </span>
+                            </div>
+                            <div class="threat-description">Sempre atualizar, CVEs críticos saem direto</div>
+                            <div class="countermeasures">
+                                <div class="countermeasures-title">✅ Contramedidas Recomendadas:</div>
+                                <ul>
+                        <li>Revisar documentação OWASP sobre essa ameaça</li><li>Fazer threat modeling específico para o contexto</li><li>Consultar time de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                        </div></div>
+</div>
+
+        <!-- Distribution by STRIDE Category -->
+        <div class="section">
+            <h2>📈 Distribuição por Categoria STRIDE</h2>
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>Categoria</th>
+                        <th>Quantidade</th>
+                        <th>Percentual</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>Spoofing</td>
+                    <td>10</td>
+                    <td>14.7%</td>
+                </tr>
+            
+                <tr>
+                    <td>Tampering</td>
+                    <td>12</td>
+                    <td>17.6%</td>
+                </tr>
+            
+                <tr>
+                    <td>Repudiation</td>
+                    <td>9</td>
+                    <td>13.2%</td>
+                </tr>
+            
+                <tr>
+                    <td>Information Disclosure</td>
+                    <td>13</td>
+                    <td>19.1%</td>
+                </tr>
+            
+                <tr>
+                    <td>Denial of Service</td>
+                    <td>12</td>
+                    <td>17.6%</td>
+                </tr>
+            
+                <tr>
+                    <td>Elevation of Privilege</td>
+                    <td>12</td>
+                    <td>17.6%</td>
+                </tr>
+            </tbody>
+            </table>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="section">
+            <div class="recommendations">
+                <h3>💡 Recomendações Prioritárias</h3>
+                <ul>
+                    <li><strong>Ameaças Críticas:</strong> Devem ser tratadas imediatamente. Foque em vulnerabilidades de bancos de dados, serviços de autenticação e storage.</li>
+                    <li><strong>Implementar Defense in Depth:</strong> Múltiplas camadas de segurança reduzem o risco de comprometimento completo.</li>
+                    <li><strong>Princípio do Menor Privilégio:</strong> Garanta que cada componente tenha apenas as permissões necessárias.</li>
+                    <li><strong>Monitoramento e Logging:</strong> Implemente logging centralizado e monitoramento de segurança em tempo real.</li>
+                    <li><strong>Criptografia:</strong> Use criptografia em trânsito (TLS 1.3) e em repouso (AES-256) para dados sensíveis.</li>
+                    <li><strong>Testes de Segurança:</strong> Realize pentests periódicos e análise de vulnerabilidades.</li>
+                    <li><strong>Gestão de Patches:</strong> Mantenha todos os componentes atualizados com patches de segurança.</li>
+                </ul>
+            </div>
+        </div>
+
+        <footer>
+            <p>Relatório gerado automaticamente por Threat Modeling AI</p>
+            <p>Metodologia: STRIDE (Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege)</p>
+        </footer>
+    </div>
+</body>
+</html>
